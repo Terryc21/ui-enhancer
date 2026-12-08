@@ -1,7 +1,7 @@
 # Domain 9: Design System Compliance
 
 > Loaded by SKILL.md for full audit or single-domain command: design-system.
-> Externalized from SKILL.md in ui-enhancer-radar 3.6.0 as the proof-of-pattern for migrating the inline domains (1–11) to the per-file structure already used by domains 12–14.
+> Externalized from SKILL.md in ui-enhancer 3.6.0 as the proof-of-pattern for migrating the inline domains (1–11) to the per-file structure already used by domains 12–14.
 
 ## Why this domain exists
 
@@ -235,4 +235,4 @@ Domains 12–14 detect specific render-time bugs; Domain 9 enforces *project con
 
 ## Origin note
 
-This file was created during a 2026-06-27 radar-suite session as the proof-of-pattern for skill-reviewer finding #1 (ui-enhancer-radar 3.5.0 review): "SKILL.md is a 2,914-line 'index' that holds the spec." Domain 9 was the largest inline domain (~130 lines). Externalizing it cut SKILL.md's always-loaded footprint and established the template for migrating domains 1–8, 10, 11. The inline Domain 9 block in SKILL.md was replaced with a stub pointing here, matching the structure of domains 12–14.
+This file was created during a 2026-06-27 radar-suite session as the proof-of-pattern for skill-reviewer finding #1 (ui-enhancer 3.5.0 review): "SKILL.md is a 2,914-line 'index' that holds the spec." Domain 9 was the largest inline domain (~130 lines). Externalizing it cut SKILL.md's always-loaded footprint and established the template for migrating domains 1–8, 10, 11. The inline Domain 9 block in SKILL.md was replaced with a stub pointing here, matching the structure of domains 12–14.

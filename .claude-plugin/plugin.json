@@ -1,0 +1,20 @@
+{
+  "name": "ui-enhancer",
+  "version": "4.0.0",
+  "description": "Screen-by-screen SwiftUI review: design intent interview, screenshot plus code analysis across 14 domains (layout, color, accessibility, HIG, dark mode, iPad sheet sizing, button hit regions, silent pickers), and changes applied one at a time with revert. Formerly ui-enhancer-radar in radar-suite.",
+  "author": {
+    "name": "Terry Nyberg"
+  },
+  "repository": "https://github.com/Terryc21/ui-enhancer",
+  "license": "Apache-2.0",
+  "keywords": [
+    "swift",
+    "ios",
+    "swiftui",
+    "ui",
+    "ux",
+    "accessibility",
+    "design",
+    "audit"
+  ]
+}

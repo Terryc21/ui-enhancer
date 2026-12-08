@@ -1,7 +1,7 @@
 # Domain 14: Silent Picker — Menu Picker Fails to Present in a Custom Container
 
 > Loaded by SKILL.md for full audit or single-domain command: silent-picker.
-> Seeded from a Stuffolio session on 2026-06-27 that found the Condition, Acquired From, Room, Remind me, and three Notification Settings pickers dead-on-tap in the Add Item form. See CHANGELOG entry for ui-enhancer-radar 3.5.0.
+> Seeded from a Stuffolio session on 2026-06-27 that found the Condition, Acquired From, Room, Remind me, and three Notification Settings pickers dead-on-tap in the Add Item form. See CHANGELOG entry for ui-enhancer 3.5.0.
 
 ## Why this domain exists
 
@@ -278,4 +278,4 @@ User report: "While completing the rest of the item detail sheet, nothing happen
 
 Verified live on the sim: the dead-tap reproduced even in plain Manual Entry (not AI-specific). The fix for the two-tier Condition picker was a `Menu` rebuild (commit `32e8eb10`); bug-echo then found 6 siblings, all fixed with a one-line `.pickerStyle(.menu)` (commit `a2a64f2b`). Proof-of-mechanism pair verified on device: "Warranty Length" (`.pickerStyle(.menu)`) opened its menu; "Acquired From" (no style) was dead, then opened after adding `.pickerStyle(.menu)`.
 
-Existing ui-enhancer-radar v3.4.0 did not flag this. Domain 13's three-factor check looked only at `Button` + chevron + hit region and had no `Picker`/`pickerStyle` logic. No existing domain inspected picker style or menu presentation. Domain 14 adds it.
+Existing ui-enhancer v3.4.0 did not flag this. Domain 13's three-factor check looked only at `Button` + chevron + hit region and had no `Picker`/`pickerStyle` logic. No existing domain inspected picker style or menu presentation. Domain 14 adds it.

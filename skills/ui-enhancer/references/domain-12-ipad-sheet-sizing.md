@@ -1,7 +1,7 @@
 # Domain 12: iPad Sheet Sizing — Caller-Side Audit
 
 > Loaded by SKILL.md for full audit or single-domain command: ipad-sheets.
-> Seeded from a Stuffolio session on 2026-04-22 that found 25 iPad-truncating sheets missed by existing domains. See CHANGELOG entry for ui-enhancer-radar 3.3.0.
+> Seeded from a Stuffolio session on 2026-04-22 that found 25 iPad-truncating sheets missed by existing domains. See CHANGELOG entry for ui-enhancer 3.3.0.
 
 ## Why this domain exists
 
@@ -9,7 +9,7 @@ Domain 9's existing "Sheet pattern" check (SKILL.md lines 775, 829-837) runs fro
 
 It does NOT catch the **caller-side defect**: a `.sheet(isPresented:)` or `.sheet(item:)` closure that presents a tall view which bypasses both the house container AND the Apple iPad-sizing APIs. On iPad, such sheets render as a floating form sheet (~540×620pt) that truncates long content. On iPhone, they render correctly because iPhone sheets default to full height.
 
-The defect is quiet: it doesn't crash, doesn't warn, doesn't fail tests, and only manifests on iPad. It's the kind of bug ui-enhancer-radar's "Adaptive View Profile" is designed for, but no current domain enumerates `.sheet(...)` call sites.
+The defect is quiet: it doesn't crash, doesn't warn, doesn't fail tests, and only manifests on iPad. It's the kind of bug ui-enhancer's "Adaptive View Profile" is designed for, but no current domain enumerates `.sheet(...)` call sites.
 
 ## Goal
 
@@ -166,7 +166,7 @@ Stuffolio (April 2026) had 25 `.sheet(...)` call sites across 9 files that all q
 - Fix was mechanical: append `.iPadPageSheet()` inside the sheet closure, wrapped in `#if os(iOS)` because the project's `.iPadPageSheet()` is iOS-only.
 - Full audit took ~15 minutes manually; a single radar-suite pass should take the same time at most, and catch every site with deterministic reasoning.
 
-Neither ui-enhancer-radar, ui-path-radar, nor roundtrip-radar found this class of defect, because each reasons about a single view or a single flow, not about caller→callee presentation metrics. That's the blind spot this domain closes.
+Neither ui-enhancer, ui-path-radar, nor roundtrip-radar found this class of defect, because each reasons about a single view or a single flow, not about caller→callee presentation metrics. That's the blind spot this domain closes.
 
 ## Acceptance criteria (for implementation)
 

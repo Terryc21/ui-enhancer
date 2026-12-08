@@ -1,7 +1,7 @@
 # Domain 13: Button Hit Region — Three-Factor Interaction Bug
 
 > Loaded by SKILL.md for full audit or single-domain command: hit-region.
-> Seeded from a Stuffolio session on 2026-04-22 that found Export/Import Backup buttons tappable only on the trailing chevron on iPad. See CHANGELOG entry for ui-enhancer-radar 3.4.0.
+> Seeded from a Stuffolio session on 2026-04-22 that found Export/Import Backup buttons tappable only on the trailing chevron on iPad. See CHANGELOG entry for ui-enhancer 3.4.0.
 
 ## Why this domain exists
 
@@ -226,4 +226,4 @@ User report: "A user must click on the Expand cheveron (>) on the Export Back-up
 
 Fix applied (Stufflio commit `2863e05`): removed both chevrons, added `.contentShape(Rectangle())` on the label HStack, kept `.buttonStyle(.plain)` and card modifiers. Verified — full-card tap now works on iPad.
 
-Existing ui-enhancer-radar v3.3.0 did not flag this. Domain 9's "Sheet pattern" check looked at the sheet's use of SheetContainer (correct) and missed the inner Button hit-region bug. Domain 11's color audit had no basis to flag it. No existing domain had the three-factor heuristic. Domain 13 adds it.
+Existing ui-enhancer v3.3.0 did not flag this. Domain 9's "Sheet pattern" check looked at the sheet's use of SheetContainer (correct) and missed the inner Button hit-region bug. Domain 11's color audit had no basis to flag it. No existing domain had the three-factor heuristic. Domain 13 adds it.

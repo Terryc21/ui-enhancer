@@ -1,27 +1,29 @@
 ---
-name: ui-enhancer-radar
-description: 'Systematic iOS/SwiftUI UI audit with design intent interview, 14-domain analysis (including Color Audit with adaptive Color Profile, iPad Sheet Sizing caller-side audit, Button Hit Region three-factor interaction audit, and Silent Picker menu-presentation audit), element compaction, cross-view consistency checks, layout reorganization, design-aware push-back, App Store guardrails, and incremental apply with revert safety. Run /ui-enhancer-radar help for all commands. Triggers: "enhance this UI", "ui enhancer radar", "improve this view", "screen review", "ux audit", "ipad sheet truncation", "button not tappable on iPad", "picker does nothing".'
-version: 3.6.0  # Domain 9 externalized to reference/ (proof-of-pattern for inline-domain migration) + Color Audit (11) + iPad sheet sizing (12) + button hit region (13) + silent picker (14) + visual inspection gate + App Store guardrails + view profile + refinement loop + cross-view consistency
+name: ui-enhancer
+description: 'Systematic iOS/SwiftUI UI audit with design intent interview, 14-domain analysis (including Color Audit with adaptive Color Profile, iPad Sheet Sizing caller-side audit, Button Hit Region three-factor interaction audit, and Silent Picker menu-presentation audit), element compaction, cross-view consistency checks, layout reorganization, design-aware push-back, App Store guardrails, and incremental apply with revert safety. Run /ui-enhancer help for all commands. Triggers: "enhance this UI", "ui enhancer", "improve this view", "screen review", "ux audit", "ipad sheet truncation", "button not tappable on iPad", "picker does nothing".'
+version: 4.0.0  # standalone repo; renamed from ui-enhancer-radar (was 3.6.0 in radar-suite)
 author: Terry Nyberg
 license: Apache-2.0
 allowed-tools: [Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion]
-inherits: radar-suite-core.md
+inherits: core.md
 metadata:
   tier: execution
   category: ux
 ---
 
-# UI Enhancer Radar
+# UI Enhancer
 
-> **Companion status (November 2026).** capstone-radar, data-model-radar, roundtrip-radar,
-> ui-path-radar and the radar-suite router are retired. This skill is maintained and runs on its
-> own. Steps that read another radar skill's handoff file still read it when it exists and skip
-> it when it does not. This skill still writes the `for_capstone_radar` section of its handoff,
-> but nothing maintained reads it, so act on findings directly or log them in your own tracker.
+> **Standalone since December 2026.** This skill was `ui-enhancer-radar` in the
+> [radar-suite](https://github.com/Terryc21/radar-suite) repo, which is now archived. It runs on its own.
+> It still keeps its state in your project's `.agents/ui-enhancer-radar/` and `.radar-suite/` folders
+> (view and color profiles, handoff, ledger, session preferences), so earlier results carry over. Steps that read a retired radar skill's handoff file
+> (capstone-radar, data-model-radar, roundtrip-radar, ui-path-radar) read it when it exists and skip
+> it when it does not. The handoff's `for_capstone_radar` section is still written, but nothing
+> maintained reads it, so act on findings directly or log them in your own tracker.
 
 > **Quick Ref:** Screenshot + code analysis of any iOS/SwiftUI view. Design intent interview (sacred elements, aggressiveness), 14-domain analysis with layout reorganization, Color Audit (adaptive Color Profile), iPad Sheet Sizing caller-side audit, Button Hit Region three-factor audit, and Silent Picker menu-presentation audit, element compaction (compact vs remove vs keep), cross-view consistency checks, design-aware refinement with push-back and App Store guardrails, incremental apply with revert safety (git or file backup), visual verification guidance, and files-changed summary.
 
-<ui-enhancer-radar>
+<ui-enhancer>
 
 You are performing a systematic UI enhancement on a specific iOS/SwiftUI view, analyzing both the visual screenshot and the underlying code, then implementing improvements with tests.
 
@@ -31,61 +33,61 @@ You are performing a systematic UI enhancement on a specific iOS/SwiftUI view, a
 
 | Command | Description |
 |---------|-------------|
-| `/ui-enhancer-radar` | Full audit with interview |
-| `/ui-enhancer-radar space` | Space efficiency analysis only |
-| `/ui-enhancer-radar hierarchy` | Visual hierarchy analysis only |
-| `/ui-enhancer-radar density` | Information density analysis only |
-| `/ui-enhancer-radar interaction` | Interaction patterns analysis only |
-| `/ui-enhancer-radar accessibility` | Accessibility audit only |
-| `/ui-enhancer-radar hig` | HIG compliance check only |
-| `/ui-enhancer-radar dark-mode` | Dark mode audit only |
-| `/ui-enhancer-radar performance` | Performance impact analysis only |
-| `/ui-enhancer-radar design-system` | Design system compliance only |
-| `/ui-enhancer-radar color` | Color audit only (inventory, flatness, consistency) |
-| `/ui-enhancer-radar ipad-sheets` | iPad sheet sizing audit only (caller-side `.sheet()` check) |
-| `/ui-enhancer-radar hit-region` | Button hit region audit only (three-factor: .plain + Form/List + trailing chevron) |
-| `/ui-enhancer-radar silent-picker` | Silent Picker audit only (menu Picker, no .pickerStyle, custom non-Form container) |
-| `/ui-enhancer-radar compare` | Compare before/after screenshots for progress |
-| `/ui-enhancer-radar revert` | Undo all changes back to last checkpoint |
-| `/ui-enhancer-radar batch [path]` | Audit all views in a directory, rank by severity |
+| `/ui-enhancer` | Full audit with interview |
+| `/ui-enhancer space` | Space efficiency analysis only |
+| `/ui-enhancer hierarchy` | Visual hierarchy analysis only |
+| `/ui-enhancer density` | Information density analysis only |
+| `/ui-enhancer interaction` | Interaction patterns analysis only |
+| `/ui-enhancer accessibility` | Accessibility audit only |
+| `/ui-enhancer hig` | HIG compliance check only |
+| `/ui-enhancer dark-mode` | Dark mode audit only |
+| `/ui-enhancer performance` | Performance impact analysis only |
+| `/ui-enhancer design-system` | Design system compliance only |
+| `/ui-enhancer color` | Color audit only (inventory, flatness, consistency) |
+| `/ui-enhancer ipad-sheets` | iPad sheet sizing audit only (caller-side `.sheet()` check) |
+| `/ui-enhancer hit-region` | Button hit region audit only (three-factor: .plain + Form/List + trailing chevron) |
+| `/ui-enhancer silent-picker` | Silent Picker audit only (menu Picker, no .pickerStyle, custom non-Form container) |
+| `/ui-enhancer compare` | Compare before/after screenshots for progress |
+| `/ui-enhancer revert` | Undo all changes back to last checkpoint |
+| `/ui-enhancer batch [path]` | Audit all views in a directory, rank by severity |
 | `--show-suppressed` | Show findings suppressed by known-intentional entries |
 | `--accept-intentional` | Mark current finding as known-intentional (not a bug) |
-| `/ui-enhancer-radar --capture` | Capture screenshot from running simulator (optional) |
-| `/ui-enhancer-radar --devices` | Analyze layout across device sizes (optional) |
-| `/ui-enhancer-radar fix-deferred` | Resolve items deferred from a previous run |
-| `/ui-enhancer-radar verify` | Re-check previous findings without full re-audit (~5 min) |
+| `/ui-enhancer --capture` | Capture screenshot from running simulator (optional) |
+| `/ui-enhancer --devices` | Analyze layout across device sizes (optional) |
+| `/ui-enhancer fix-deferred` | Resolve items deferred from a previous run |
+| `/ui-enhancer verify` | Re-check previous findings without full re-audit (~5 min) |
 
 ---
 
 ## Help Command
 
-**If the user runs `/ui-enhancer-radar help`**, display this command reference and stop (do not start an audit):
+**If the user runs `/ui-enhancer help`**, display this command reference and stop (do not start an audit):
 
 ```
 UI Enhancer — Available Commands
 
 FULL AUDIT
-  /ui-enhancer-radar              Full 14-domain audit with interview
+  /ui-enhancer              Full 14-domain audit with interview
 
 SINGLE DOMAIN (skip interview, run one domain)
-  /ui-enhancer-radar space        Space efficiency analysis
-  /ui-enhancer-radar hierarchy    Visual hierarchy analysis
-  /ui-enhancer-radar density      Information density analysis
-  /ui-enhancer-radar interaction  Interaction patterns analysis
-  /ui-enhancer-radar accessibility  Accessibility audit
-  /ui-enhancer-radar hig          HIG compliance check
-  /ui-enhancer-radar dark-mode    Dark mode audit
-  /ui-enhancer-radar performance  Performance impact analysis
-  /ui-enhancer-radar design-system  Design system compliance
-  /ui-enhancer-radar color        Color audit (inventory, flatness, consistency)
-  /ui-enhancer-radar ipad-sheets  iPad sheet sizing audit (caller-side `.sheet()` check)
-  /ui-enhancer-radar hit-region   Button hit region audit (.plain + chevron + Form/List)
+  /ui-enhancer space        Space efficiency analysis
+  /ui-enhancer hierarchy    Visual hierarchy analysis
+  /ui-enhancer density      Information density analysis
+  /ui-enhancer interaction  Interaction patterns analysis
+  /ui-enhancer accessibility  Accessibility audit
+  /ui-enhancer hig          HIG compliance check
+  /ui-enhancer dark-mode    Dark mode audit
+  /ui-enhancer performance  Performance impact analysis
+  /ui-enhancer design-system  Design system compliance
+  /ui-enhancer color        Color audit (inventory, flatness, consistency)
+  /ui-enhancer ipad-sheets  iPad sheet sizing audit (caller-side `.sheet()` check)
+  /ui-enhancer hit-region   Button hit region audit (.plain + chevron + Form/List)
 
 UTILITIES
-  /ui-enhancer-radar compare      Compare before/after screenshots
-  /ui-enhancer-radar revert       Undo all changes back to checkpoint
-  /ui-enhancer-radar batch [path] Audit all views in a directory
-  /ui-enhancer-radar help         Show this command list
+  /ui-enhancer compare      Compare before/after screenshots
+  /ui-enhancer revert       Undo all changes back to checkpoint
+  /ui-enhancer batch [path] Audit all views in a directory
+  /ui-enhancer help         Show this command list
 
 OPTIONS (combine with any command)
   --capture                 Capture screenshot from running simulator
@@ -96,9 +98,9 @@ OPTIONS (combine with any command)
 
 ## First-Run Hint
 
-When `/ui-enhancer-radar` is invoked with no subcommand, display this hint **once** before the Phase 1 interview (not on subsequent runs in the same session):
+When `/ui-enhancer` is invoked with no subcommand, display this hint **once** before the Phase 1 interview (not on subsequent runs in the same session):
 
-> Tip: Run `/ui-enhancer-radar help` to see all available commands, or continue for a full audit.
+> Tip: Run `/ui-enhancer help` to see all available commands, or continue for a full audit.
 
 Then proceed directly to Phase 1.
 
@@ -106,7 +108,7 @@ Then proceed directly to Phase 1.
 
 ## Skill Introduction (MANDATORY — run before anything else)
 
-**This section replaces `radar-suite-core.md § Session Setup` for the ui-enhancer-radar entry point.** Do NOT also run core's 4-question Session Setup — its questions are consolidated below. Phase 1 ("Interview") below reuses the answers captured here and does NOT re-ask experience level, fix mode, or attendance.
+**This section replaces `core.md § Session Setup` for the ui-enhancer entry point.** Do NOT also run core's 4-question Session Setup — its questions are consolidated below. Phase 1 ("Interview") below reuses the answers captured here and does NOT re-ask experience level, fix mode, or attendance.
 
 On first invocation, ask all setup questions in a single `AskUserQuestion` call:
 
@@ -128,7 +130,7 @@ On first invocation, ask all setup questions in a single `AskUserQuestion` call:
 - **Hands-Free (walk away safe)** — Read-only analysis only (Read, Grep, Glob). No edits, no Bash, no prompts. **Hands-Free overrides Question 2:** all fixes are deferred regardless of `FIX_MODE`. Phase 7b (Visual Inspection Gate) is skipped — no code changes will be applied. The skill emits the saved playbook and Hands-Free completion message instead of the next-phase `AskUserQuestion` (see § Hands-Free Mode below for full precedence rules).
 - **Pre-Approved** — You have already configured Claude Code permissions for this session. Run at full speed without restriction.
 
-Store as: `USER_EXPERIENCE`, `FIX_MODE`, `PRESENCE_MODE`. Apply to ALL output for the session, per `radar-suite-core.md § Experience-Level Output Rules`. Also persist to `.radar-suite/session-prefs.yaml` per `radar-suite-core.md § Session Persistence`.
+Store as: `USER_EXPERIENCE`, `FIX_MODE`, `PRESENCE_MODE`. Apply to ALL output for the session, per `core.md § Experience-Level Output Rules`. Also persist to `.radar-suite/session-prefs.yaml` per `core.md § Session Persistence`.
 
 **Question 4 (optional follow-up): "Would you like a brief explanation of what this skill does?"**
 - **No, let's go (Recommended)** — Skip explanation, proceed to Phase 1 (Interview).
@@ -140,7 +142,7 @@ Store as: `USER_EXPERIENCE`, `FIX_MODE`, `PRESENCE_MODE`. Apply to ALL output fo
 
 - **Intermediate**: "UI Enhancer performs a 14-domain analysis of SwiftUI views: layout, spacing, color accessibility, typography, element compaction, cross-view consistency, iPad sheet sizing, button hit regions, and more. It interviews you about design intent first, then audits against Apple HIG and your app's design system. Changes are applied incrementally with revert safety."
 
-- **Experienced**: "14-domain SwiftUI UI audit with design intent interview, adaptive color profiles, element compaction, cross-view consistency checks, iPad sheet sizing caller-side audit, button hit region three-factor audit, silent picker menu-presentation audit, layout reorganization, App Store guardrails, and incremental apply with revert safety. Run `/ui-enhancer-radar help` for the full command list."
+- **Experienced**: "14-domain SwiftUI UI audit with design intent interview, adaptive color profiles, element compaction, cross-view consistency checks, iPad sheet sizing caller-side audit, button hit region three-factor audit, silent picker menu-presentation audit, layout reorganization, App Store guardrails, and incremental apply with revert safety. Run `/ui-enhancer help` for the full command list."
 
 - **Senior/Expert**: "14-domain view audit: layout, color, typography, spacing, compaction, consistency, accessibility, iPad sheet sizing, button hit region, silent picker. Interview → analyze → apply incrementally."
 
@@ -148,19 +150,19 @@ Store the experience level as `USER_EXPERIENCE` and apply to ALL output for the 
 
 **User impact explanations:** Can be toggled at any time with `--explain` / `--no-explain`. When enabled, each finding gets a 3-line companion explanation (what's wrong, fix, user experience before/after). See the shared rating system doc for format and rules. Store as `EXPLAIN_FINDINGS` (default: false).
 
-**Experience-level auto-apply:** If `USER_EXPERIENCE` = Beginner, auto-set `EXPLAIN_FINDINGS = true` and default sort to `impact`. If Senior/Expert, default sort to `effort`. Apply all output rules from Experience-Level Output Rules table in `radar-suite-core.md`.
+**Experience-level auto-apply:** If `USER_EXPERIENCE` = Beginner, auto-set `EXPLAIN_FINDINGS = true` and default sort to `impact`. If Senior/Expert, default sort to `effort`. Apply all output rules from Experience-Level Output Rules table in `core.md`.
 
 ---
 
 ## Shared Patterns
 
-See `radar-suite-core.md` for: Tier System, Pipeline UX Enhancements, Table Format, Plain Language Communication, Work Receipts, Contradiction Detection, Finding Classification, Audit Methodology, Context Exhaustion, Progress Banner, Issue Rating Tables, Handoff YAML schema, Known-Intentional Suppression, Pattern Reintroduction Detection, Experience-Level Output Rules, Implementation Sort Algorithm, short_title requirement.
+See `core.md` for: Tier System, Pipeline UX Enhancements, Table Format, Plain Language Communication, Work Receipts, Contradiction Detection, Finding Classification, Audit Methodology, Context Exhaustion, Progress Banner, Issue Rating Tables, Handoff YAML schema, Known-Intentional Suppression, Pattern Reintroduction Detection, Experience-Level Output Rules, Implementation Sort Algorithm, short_title requirement.
 
 ## Pre-Scan Startup (MANDATORY — before any domain scan)
 
-1. **Known-intentional suppression:** Run the protocol in `radar-suite-core.md § Known-Intentional Suppression`. Core owns this — do not restate the steps here.
+1. **Known-intentional suppression:** Run the protocol in `core.md § Known-Intentional Suppression`. Core owns this — do not restate the steps here.
 
-2. **Pattern reintroduction detection:** Run the protocol in `radar-suite-core.md § Pattern Reintroduction Detection`. Core owns this.
+2. **Pattern reintroduction detection:** Run the protocol in `core.md § Pattern Reintroduction Detection`. Core owns this.
 
 ---
 
@@ -168,7 +170,7 @@ See `radar-suite-core.md` for: Tier System, Pipeline UX Enhancements, Table Form
 
 Before analyzing, run a brief intake to focus the audit on what matters most.
 
-**Experience level was already captured in § Skill Introduction (Question 1). Do NOT re-ask it here. The questions below are content-specific to ui-enhancer-radar's audit shape — focus, priority, design intent, aggressiveness.**
+**Experience level was already captured in § Skill Introduction (Question 1). Do NOT re-ask it here. The questions below are content-specific to ui-enhancer's audit shape — focus, priority, design intent, aggressiveness.**
 
 **Display this instruction before the first set of questions:**
 
@@ -362,7 +364,7 @@ questions:
 
 **If "Capture from simulator"** (optional feature):
 ```bash
-xcrun simctl io booted screenshot /tmp/ui-enhancer-radar-capture.png
+xcrun simctl io booted screenshot /tmp/ui-enhancer-capture.png
 ```
 Then read the captured screenshot.
 
@@ -1650,7 +1652,7 @@ questions:
 
 **If "Commit first":**
 1. Run `git status` to show what will be committed
-2. Stage and commit with message: `chore: checkpoint before ui-enhancer-radar changes`
+2. Stage and commit with message: `chore: checkpoint before ui-enhancer changes`
 3. Confirm the commit hash to the user
 
 **If "Skip — working tree is clean":**
@@ -1740,7 +1742,7 @@ Confirm: "Navigate to [ViewName] in the app. Reply when you can see it."
 **If "I'll view it later":**
 Save the full playbook to `.agents/ui-enhancer-radar/[date]-[view]-playbook.md`. Do NOT apply any code changes. Print:
 ```
-📋 Playbook saved. Run `/ui-enhancer-radar` on this view again when you can see it.
+📋 Playbook saved. Run `/ui-enhancer` on this view again when you can see it.
    No code changes were made.
 ```
 **Then skip Phases 7c-7e entirely and go to Phase 9 (Summary).**
@@ -1876,7 +1878,7 @@ Continue to next fix.
 
 **If "Revert all":**
 ```bash
-git checkout -- [all files modified by ui-enhancer-radar in this session]
+git checkout -- [all files modified by ui-enhancer in this session]
 ```
 Report: "All UI Enhancer changes reverted."
 
@@ -1885,7 +1887,7 @@ Skip remaining fixes. Offer to save remaining playbook entries.
 
 ### Batch Revert Command
 
-Available anytime: `/ui-enhancer-radar revert`
+Available anytime: `/ui-enhancer revert`
 
 1. Shows files changed during the session
 2. Asks for confirmation (Revert all / Show diff first / Cancel)
@@ -1893,7 +1895,7 @@ Available anytime: `/ui-enhancer-radar revert`
 ### Safety Rules
 
 1. **Never force-push** — revert only affects local changes
-2. **Never revert past user commits** — only revert ui-enhancer-radar edits
+2. **Never revert past user commits** — only revert ui-enhancer edits
 3. **No revert if already pushed** — warn and suggest `git revert` instead
 
 ---
@@ -2118,7 +2120,7 @@ This prevents infinite micro-adjustment loops while respecting the user's autono
 ### When to skip refinement
 
 - User chose "Done" — proceed to Phase 8 (Tests)
-- Single-domain audit (e.g., `/ui-enhancer-radar space`) — refinement is less relevant for focused checks
+- Single-domain audit (e.g., `/ui-enhancer space`) — refinement is less relevant for focused checks
 - No visual changes were made (e.g., only performance or accessibility fixes)
 
 ---
@@ -2307,7 +2309,7 @@ Then immediately prompt for the next phase (or substep, where applicable). **Aft
 
 When running inside a Tier 2 or Tier 3 pipeline (detected via `tier` field in `.radar-suite/session-prefs.yaml`):
 
-1. **On skill start:** Emit the pipeline-level progress banner (see `radar-suite-core.md` Pipeline UX Enhancements #1). If this is the first skill in the pipeline OR `experience_level` is Beginner/Intermediate, also emit the audit-only statement.
+1. **On skill start:** Emit the pipeline-level progress banner (see `core.md` Pipeline UX Enhancements #1). If this is the first skill in the pipeline OR `experience_level` is Beginner/Intermediate, also emit the audit-only statement.
 2. **On skill completion:** Emit a per-skill mini rating table marked "PRELIMINARY" (see Pipeline UX Enhancements #2). Then emit the pipeline-level progress banner showing this skill as complete.
 3. **Within-skill phase banners** (above) are still emitted normally in addition to the pipeline-level banners.
 
@@ -2330,7 +2332,7 @@ These features are available but not run by default. User must explicitly reques
 Analyze how the view behaves across device sizes by examining spacing, padding, and layout constraints in code.
 
 ```
-/ui-enhancer-radar --devices
+/ui-enhancer --devices
 ```
 
 | Device | Width | Check |
@@ -2345,7 +2347,7 @@ Analyze how the view behaves across device sizes by examining spacing, padding, 
 Automatically capture a screenshot from a running simulator.
 
 ```
-/ui-enhancer-radar --capture
+/ui-enhancer --capture
 ```
 
 ```bash
@@ -2353,17 +2355,17 @@ Automatically capture a screenshot from a running simulator.
 xcrun simctl list devices booted
 
 # Capture screenshot
-xcrun simctl io booted screenshot /tmp/ui-enhancer-radar-capture.png
+xcrun simctl io booted screenshot /tmp/ui-enhancer-capture.png
 ```
 
 ### Before/After Screenshot Comparison
 
-When `/ui-enhancer-radar compare` is used, or when the user wants to see visual progress:
+When `/ui-enhancer compare` is used, or when the user wants to see visual progress:
 
 **Automated workflow (if simulator is running):**
 ```bash
 # Capture "after" screenshot
-xcrun simctl io booted screenshot /tmp/ui-enhancer-radar-after.png
+xcrun simctl io booted screenshot /tmp/ui-enhancer-after.png
 ```
 Then read both the original screenshot (provided at start) and the new capture, comparing side by side.
 
@@ -2380,7 +2382,7 @@ Then read both the original screenshot (provided at start) and the new capture, 
 - Space recovery: is content visible that was previously below the fold?
 - Consistency: do the changes match the app's existing patterns?
 
-### Batch Mode (`/ui-enhancer-radar batch [path]`)
+### Batch Mode (`/ui-enhancer batch [path]`)
 
 Audit all views in a directory, build the View Profile in one pass, then rank views by severity.
 
@@ -2403,7 +2405,7 @@ Audit all views in a directory, build the View Profile in one pass, then rank vi
 | 3 | DashboardView | Dashboard | 6/10 | Sidebar-content redundancy (macOS) |
 | ... | ... | ... | ... | ... |
 
-Run `/ui-enhancer-radar` on any view above for a full audit.
+Run `/ui-enhancer` on any view above for a full audit.
 ```
 
 **After presenting the ranked list, offer a seamless transition:**
@@ -2581,11 +2583,11 @@ For each finding, the user chooses Fix / Plan / Accept. Update the handoff YAML 
 
 ### `fix-deferred` Subcommand
 
-When invoked via `/ui-enhancer-radar fix-deferred`:
+When invoked via `/ui-enhancer fix-deferred`:
 
 1. Read own handoff YAML (`.agents/ui-audit/ui-enhancer-radar-handoff.yaml`)
 2. Extract findings that were not applied in previous runs
-3. If empty → "No deferred findings from previous ui-enhancer-radar runs."
+3. If empty → "No deferred findings from previous ui-enhancer runs."
 4. If non-empty → present findings table (already rated from original run)
 5. For each finding, ask: Fix now / Plan it / Accept as-is
 6. Fix items enter Phase 7 apply workflow. Plan items go to DEFERRED.md. Accept items go to `findings_accepted`.
@@ -2593,15 +2595,15 @@ When invoked via `/ui-enhancer-radar fix-deferred`:
 
 ### `verify` Subcommand (lightweight re-check)
 
-When invoked via `/ui-enhancer-radar verify`: Read own handoff YAML, grep for each finding's pattern in the codebase, classify as Still present / Resolved / Changed, update handoff accordingly. Print summary. Much faster than a full re-audit. See data-model-radar SKILL.md for full verify logic.
+When invoked via `/ui-enhancer verify`: Read own handoff YAML, grep for each finding's pattern in the codebase, classify as Still present / Resolved / Changed, update handoff accordingly. Print summary. Much faster than a full re-audit. See data-model-radar SKILL.md for full verify logic.
 
 ### Startup Check
 
-On every invocation, check for `DEFERRED.md` at the project root. If it exists and contains ui-enhancer-radar items:
+On every invocation, check for `DEFERRED.md` at the project root. If it exists and contains ui-enhancer items:
 
 ```
-📋 You have [N] planned items from previous ui-enhancer-radar audits in DEFERRED.md.
-   [M] are pre-release priority. Run `/ui-enhancer-radar fix-deferred` to resolve them.
+📋 You have [N] planned items from previous ui-enhancer audits in DEFERRED.md.
+   [M] are pre-release priority. Run `/ui-enhancer fix-deferred` to resolve them.
 ```
 
 ### DEFERRED.md Format
@@ -2625,18 +2627,18 @@ Items intentionally deferred from radar audits. Review before each release.
 
 ## Cross-Skill Handoff
 
-UI Enhancer Radar complements **data-model-radar** (model layer), **ui-path-radar** (navigation paths), **roundtrip-radar** (data safety), and **capstone-radar** (ship readiness). Findings from one skill inform the others.
+UI Enhancer complements **data-model-radar** (model layer), **ui-path-radar** (navigation paths), **roundtrip-radar** (data safety), and **capstone-radar** (ship readiness). Findings from one skill inform the others.
 
 ### Cross-Skill Resolution (after fixing any finding)
 
-When a fix resolves a finding that originated from ANOTHER skill's handoff, update that skill's handoff YAML. Read the other skill's handoff, find the matching finding in `findings_deferred[]` or `for_capstone_radar.blockers[]`, move it to `findings_fixed[]` (or `resolved[]`) with the fix commit hash and `resolved_by: "ui-enhancer-radar"`. This prevents stale handoffs from blocking capstone's ship recommendation.
+When a fix resolves a finding that originated from ANOTHER skill's handoff, update that skill's handoff YAML. Read the other skill's handoff, find the matching finding in `findings_deferred[]` or `for_capstone_radar.blockers[]`, move it to `findings_fixed[]` (or `resolved[]`) with the fix commit hash and `resolved_by: "ui-enhancer"`. This prevents stale handoffs from blocking capstone's ship recommendation.
 
 ### On Completion — Write Handoff
 
 After completing a view audit, write/update `.agents/ui-audit/ui-enhancer-radar-handoff.yaml`:
 
 ```yaml
-source: ui-enhancer-radar
+source: ui-enhancer
 date: <ISO 8601>
 project: <project name>
 views_audited: <count>
@@ -2719,7 +2721,7 @@ Optional field for batching related issues. Common hints:
 
 ### End-of-Run Directory Cleanup (MANDATORY)
 
-Per the Artifact Lifecycle rules in `radar-suite-core.md`, before returning from this skill:
+Per the Artifact Lifecycle rules in `core.md`, before returning from this skill:
 1. List files in `.radar-suite/`.
 2. Move any stale single-use handoffs (`RESUME_PHASE_*.md`, `RESUME_*.md` except `NEXT_STEPS.md`, `*-v[0-9]*.md`) to `.radar-suite/archive/superseded/`.
 3. Confirm Class 1 persistent-state files (`ledger.yaml`, `session-prefs.yaml`, `DEFERRED.md`) are in-place rewrites — not dated or versioned.
@@ -2729,14 +2731,14 @@ This prevents `.radar-suite/` from accumulating stale prose artifacts across run
 
 ### Write to Unified Ledger (MANDATORY)
 
-After writing the handoff YAML, also write findings to `.radar-suite/ledger.yaml` following the Ledger Write Rules in `radar-suite-core.md`:
+After writing the handoff YAML, also write findings to `.radar-suite/ledger.yaml` following the Ledger Write Rules in `core.md`:
 
 1. Read existing ledger (or initialize if missing)
 2. Record this session (timestamp, skill name, build)
 3. For each finding: check for duplicates, assign RS-NNN ID if new, set `impact_category`, compute `file_hash`
 4. Write updated ledger
 
-**Impact category mapping for ui-enhancer-radar findings:**
+**Impact category mapping for ui-enhancer findings:**
 - Color contrast failure (WCAG) → `ux-broken` (accessibility violation)
 - Missing dark mode support → `ux-degraded`
 - Spacing/alignment issues → `polish`
@@ -2758,7 +2760,7 @@ Read .agents/ui-audit/capstone-radar-handoff.yaml (if exists)
 
 **Ledger check:** If the ledger contains findings for views you're about to audit, note their RS-NNN IDs. When you find the same issue, update the existing finding instead of creating a new one.
 
-**Regression check:** For any `fixed` findings in the ledger whose `file_hash` no longer matches the current file, flag for re-verification per the Regression Detection protocol in `radar-suite-core.md`.
+**Regression check:** For any `fixed` findings in the ledger whose `file_hash` no longer matches the current file, flag for re-verification per the Regression Detection protocol in `core.md`.
 
 **Parse `for_ui_enhancer_radar` sections.** Each companion can direct findings to this skill. Look for:
 - `for_ui_enhancer_radar.suspects[]` — views another skill flagged as having visual issues
@@ -2814,4 +2816,4 @@ After every phase/commit: print progress banner → `AskUserQuestion` → never 
 
 **Phase 7 order:** 7a (Commit) → 7b (Visual Gate) → 7c (Guided Review) → 7d (Apply) → 7e (Pattern Sweep) → 7f (Refinement). Never skip 7b or 7c.
 
-</ui-enhancer-radar>
+</ui-enhancer>

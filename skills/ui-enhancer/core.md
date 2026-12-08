@@ -179,10 +179,10 @@ tier_skills: []  # populated for Tier 2 with skill abbreviations
 | Abbreviation | Skill |
 |---|---|
 | `dmr` | data-model-radar |
-| `tbr` | time-bomb-radar |
+| `tbr` | time-bomb |
 | `rtr` | roundtrip-radar |
 | `upr` | ui-path-radar |
-| `uer` | ui-enhancer-radar |
+| `uer` | ui-enhancer |
 
 ---
 
@@ -193,11 +193,11 @@ When `--changed` is used, radar-suite runs `git diff --name-only` against the ba
 | Changed file pattern | Skills triggered |
 |---|---|
 | `Sources/Models/*.swift` | data-model-radar |
-| `Sources/Managers/BackupManager.swift` | roundtrip-radar, time-bomb-radar |
-| `Sources/Managers/*CacheManager.swift` | time-bomb-radar |
-| `Sources/Views/**/*.swift` | ui-path-radar, ui-enhancer-radar |
-| Any file containing `@Attribute(.externalStorage)` | time-bomb-radar |
-| Any file containing `context.delete` | time-bomb-radar |
+| `Sources/Managers/BackupManager.swift` | roundtrip-radar, time-bomb |
+| `Sources/Managers/*CacheManager.swift` | time-bomb |
+| `Sources/Views/**/*.swift` | ui-path-radar, ui-enhancer |
+| Any file containing `@Attribute(.externalStorage)` | time-bomb |
+| Any file containing `context.delete` | time-bomb |
 | `Sources/Managers/CSV*.swift` | data-model-radar |
 
 **Routing after auto-selection:**
@@ -665,10 +665,10 @@ Each skill declares its estimated duration in the pipeline-level progress banner
 | Skill | Est. Time |
 |---|---|
 | data-model-radar | 30-60 min |
-| time-bomb-radar | 15-25 min |
+| time-bomb | 15-25 min |
 | roundtrip-radar | 20-40 min |
 | ui-path-radar | 15-30 min |
-| ui-enhancer-radar | 20-45 min |
+| ui-enhancer | 20-45 min |
 | capstone-radar | 15-30 min |
 
 ### 5. Pre-Capstone Summary
@@ -683,7 +683,7 @@ Emitted by capstone-radar before starting its own scans in Tier 3. Gives users t
 | Skill | Findings | Critical | High | Medium | Low |
 |---|---|---|---|---|---|
 | data-model-radar | 5 | 1 | 2 | 1 | 1 |
-| time-bomb-radar | 2 | 0 | 1 | 1 | 0 |
+| time-bomb | 2 | 0 | 1 | 1 | 0 |
 | ... | | | | | |
 | TOTAL | [N] | [N] | [N] | [N] | [N] |
 
@@ -781,7 +781,7 @@ Rules:
 
 ## Handoff YAML Schema (common fields)
 
-> **Axis classification (MANDATORY as of v1.1):** Every finding must include an `axis` label and the coaching fields (`before_after_experience`, `current_approach`, `suggested_fix`, `better_approach`, `better_approach_tradeoffs`, `verification_log`). See `skills/radar-suite-axis-classification/SKILL.md` for the full framework, schema gate rules, and invocation protocol. A finding missing any mandatory coaching field, or whose `better_approach` lacks a file:line citation backed by a `pattern_citation_lookup` verification_log entry, is REJECTED by the schema gate.
+> **Axis classification (MANDATORY as of v1.1):** Every finding must include an `axis` label and the coaching fields (`before_after_experience`, `current_approach`, `suggested_fix`, `better_approach`, `better_approach_tradeoffs`, `verification_log`). See `references/axis-classification.md` for the full framework, schema gate rules, and invocation protocol. A finding missing any mandatory coaching field, or whose `better_approach` lacks a file:line citation backed by a `pattern_citation_lookup` verification_log entry, is REJECTED by the schema gate.
 
 ```yaml
 # .radar-suite/[skill]-handoff.yaml
@@ -852,7 +852,7 @@ findings:
 
     # ========================================================================
     # AXIS CLASSIFICATION FIELDS (MANDATORY as of v1.1)
-    # See skills/radar-suite-axis-classification/SKILL.md for full spec
+    # See references/axis-classification.md for full spec
     # ========================================================================
 
     axis: axis_1_bug | axis_2_scatter | axis_3_dead_code | axis_3_smelly  # REQUIRED
@@ -934,7 +934,7 @@ Both scales may coexist in the same handoff. Capstone splits by `axis`, not by s
 **Cross-skill handoff rules:**
 1. data-model-radar → roundtrip-radar: Pass `suspects` for serialization gaps
 2. roundtrip-radar → capstone-radar: Pass workflow-level findings
-3. ui-path-radar → ui-enhancer-radar: Pass dead-end views for visual audit
+3. ui-path-radar → ui-enhancer: Pass dead-end views for visual audit
 4. All → capstone-radar: Pass `overall_grade` AND `axis_summary` for aggregation
 5. All → capstone-radar: Pass `checks_performed` for audit-coverage reporting
 

@@ -1,0 +1,63 @@
+name: Bug report
+description: A skill produced a wrong finding, missed something, or crashed
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A code snippet that triggers the issue is the most valuable single thing you can include.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the unexpected behavior.
+      placeholder: ui-enhancer flagged the Save button as below 44pt, but it uses .controlSize(.large).
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The command you ran and, if possible, a minimal code sample that triggers the issue.
+      placeholder: |
+        Ran `/ui-enhancer hit-region` on a view with:
+        ```swift
+        Button("Edit") { edit() }
+            .buttonStyle(.plain)
+        ```
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: v4.0.0
+    validations:
+      required: false
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Xcode, Swift, macOS version, approximate codebase size.
+    validations:
+      required: false
+
+  - type: textarea
+    id: handoff
+    attributes:
+      label: Handoff YAML or output
+      description: If relevant, paste the handoff YAML entry or the skill's output for the bad finding.
+      render: yaml
+    validations:
+      required: false
